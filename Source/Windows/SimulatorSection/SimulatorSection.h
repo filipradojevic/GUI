@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QPointer>
 #include <functional>
-#include "Windows/Simulator/SimulatorWindow.h"   // from the BSS submodule (Source/Simulator)
+#include "ui/SimulatorWindow.h"   // from the BSS submodule (Source/Simulator)
 
 class QMainWindow;
 

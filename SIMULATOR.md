@@ -24,7 +24,7 @@ The live source exists only inside the GUI: `SimulatorSection` (`Source/Windows/
 
 ## Build
 
-`OpenEPT.pro` includes `Simulator/simulator.pri` from the submodule: BSS keeps the list of its own files, so a new simulator file needs no change in the GUI. The GUI adds only `Windows/SimulatorSection`. The simulator draws with the GUI's display components: its plots are the GUI `Plot` (`Windows/Plot`, `SimPlot` in BSS derives from it and only adds simulator extras), with `Chart/qcustomplot` and the `images/NewSet` icons from `resource.qrc`. A change to the GUI plot shows up in the simulator too. `qmake CONFIG+=no_simulator` builds the GUI without it, and without the submodule.
+`OpenEPT.pro` includes `Simulator/simulator.pri` from the submodule: BSS keeps the list of its own files, so a new simulator file needs no change in the GUI. The GUI adds only `Windows/SimulatorSection`. The simulator draws with the GUI's display components: its plots are the GUI `Plot` (`Windows/Plot`, `SimPlot` in BSS derives from it and only adds simulator extras), with `Chart/qcustomplot` and the `images/NewSet` icons from `resource.qrc`. A change to the GUI plot shows up in the simulator too. Inside the submodule the simulator is `Source/Simulator/core` (backend), `ui` (windows) and `resources` (icons). `qmake CONFIG+=no_simulator` builds the GUI without it, and without the submodule.
 
 ## Updating the simulator
 
