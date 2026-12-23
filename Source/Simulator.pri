@@ -1,81 +1,80 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Simulator section of the OpenEPT GUI
 #
-# Battery Software Simulator (BSS, https://github.com/OpenEPT/BSS) and the SoC
-# algorithm block on measured data. Everything the section needs is listed
-# here; OpenEPT.pro only includes this file. Leave the include out (or build
-# with CONFIG+=no_simulator) and the GUI builds exactly as before.
+# The Battery Software Simulator is its own repository (OpenEPT/BSS), included
+# as the git submodule Source/Simulator:
+#     git submodule update --init Source/Simulator
+# This file builds the simulator part of that repository (Processing/Simulator,
+# Windows/Simulator, the prebuilt Algo library) into the GUI. The GUI itself
+# only adds Windows/SimulatorSection (the "Simulator" menu and the connected
+# devices for the live data source).
 #
-# Processing/Simulator and Windows/Simulator (except the files marked GUI-only
-# below) are kept identical to the BSS repository, so they can be synced by
-# copying them over.
+# OpenEPT.pro includes this file; qmake CONFIG+=no_simulator builds the GUI
+# without it.
 # ─────────────────────────────────────────────────────────────────────────────
 
-DEFINES += OPENEPT_SIMULATOR
+BSS = $$PWD/Simulator
+!exists($$BSS/Source/Processing/Simulator/SimulatorContainer.h) {
+    error("Simulator submodule missing: run  git submodule update --init Source/Simulator  (or build with CONFIG+=no_simulator)")
+}
 
-# Algo (SoC estimation) is linked as a prebuilt static library; its only public
-# header is libs/include/algo/openept_algo.h (opaque registry of algorithms).
-# Updated by the OpenEPT/Algo CI, see libs/README_algo.md.
-INCLUDEPATH += $$PWD/../libs/include/algo
-DEPENDPATH  += $$PWD/../libs/include/algo
+DEFINES     += OPENEPT_SIMULATOR
+INCLUDEPATH += $$BSS/Source $$BSS/libs/include/algo
+DEPENDPATH  += $$BSS/Source $$BSS/libs/include/algo
+
+# Algo (SoC estimation): prebuilt static library from the BSS repository
 unix:!macx {
-    LIBS           += $$PWD/../libs/linux/libalgo.a -lm
-    PRE_TARGETDEPS += $$PWD/../libs/linux/libalgo.a
+    LIBS           += $$BSS/libs/linux/libalgo.a -lm
+    PRE_TARGETDEPS += $$BSS/libs/linux/libalgo.a
 }
 win32 {
-    LIBS           += $$PWD/../libs/win/libalgo.a
-    PRE_TARGETDEPS += $$PWD/../libs/win/libalgo.a
+    LIBS           += $$BSS/libs/win/libalgo.a
+    PRE_TARGETDEPS += $$BSS/libs/win/libalgo.a
 }
 
+SIM = $$BSS/Source
 SOURCES += \
-    $$PWD/Processing/Simulator/Algo.cpp \
-    $$PWD/Processing/Simulator/AlgoRegistry.cpp \
-    $$PWD/Processing/Simulator/UserAlgos/user_algos.c \
-    $$PWD/Processing/Simulator/UserAlgos/example_cc.c \
-    $$PWD/Processing/Simulator/BatteryCurrentGenerator.cpp \
-    $$PWD/Processing/Simulator/BatteryModel.cpp \
-    $$PWD/Processing/Simulator/NoiseGenerator.cpp \
-    $$PWD/Processing/Simulator/PlatformCurrent.cpp \
-    $$PWD/Processing/Simulator/SimulatorContainer.cpp \
-    $$PWD/Processing/Simulator/SimulatorInputProcessing.cpp \
-    $$PWD/Processing/Simulator/SocReference.cpp \
-    $$PWD/Processing/Simulator/TimeTable.cpp \
-    $$PWD/Processing/Simulator/VoltageEstimator.cpp \
-    $$PWD/Windows/Simulator/SimulatorWindow.cpp \
-    $$PWD/Windows/Simulator/DockTitleBar.cpp \
-    $$PWD/Windows/Simulator/LogConsole.cpp \
-    $$PWD/Windows/Simulator/SimPlot.cpp
+    $$SIM/Processing/Simulator/Algo.cpp \
+    $$SIM/Processing/Simulator/AlgoRegistry.cpp \
+    $$SIM/Processing/Simulator/UserAlgos/user_algos.c \
+    $$SIM/Processing/Simulator/UserAlgos/example_cc.c \
+    $$SIM/Processing/Simulator/BatteryCurrentGenerator.cpp \
+    $$SIM/Processing/Simulator/BatteryModel.cpp \
+    $$SIM/Processing/Simulator/NoiseGenerator.cpp \
+    $$SIM/Processing/Simulator/PlatformCurrent.cpp \
+    $$SIM/Processing/Simulator/SimulatorContainer.cpp \
+    $$SIM/Processing/Simulator/SimulatorInputProcessing.cpp \
+    $$SIM/Processing/Simulator/SocReference.cpp \
+    $$SIM/Processing/Simulator/TimeTable.cpp \
+    $$SIM/Processing/Simulator/VoltageEstimator.cpp \
+    $$SIM/Processing/Simulator/MeasurementFile.cpp \
+    $$SIM/Processing/Simulator/MeasuredAlgoRunner.cpp \
+    $$SIM/Windows/Simulator/SimulatorWindow.cpp \
+    $$SIM/Windows/Simulator/DockTitleBar.cpp \
+    $$SIM/Windows/Simulator/LogConsole.cpp \
+    $$SIM/Windows/Simulator/SimPlot.cpp \
+    $$PWD/Windows/SimulatorSection/SimulatorSection.cpp
 
 HEADERS += \
-    $$PWD/Processing/Simulator/Algo.h \
-    $$PWD/Processing/Simulator/AlgoRegistry.h \
-    $$PWD/Processing/Simulator/UserAlgos/user_algos.h \
-    $$PWD/Processing/Simulator/BatteryCurrentGenerator.h \
-    $$PWD/Processing/Simulator/BatteryModel.h \
-    $$PWD/Processing/Simulator/NoiseGenerator.h \
-    $$PWD/Processing/Simulator/PlatformCurrent.h \
-    $$PWD/Processing/Simulator/SimulatorContainer.h \
-    $$PWD/Processing/Simulator/SimulatorInputProcessing.h \
-    $$PWD/Processing/Simulator/SimulatorTypes.h \
-    $$PWD/Processing/Simulator/SocReference.h \
-    $$PWD/Processing/Simulator/TimeTable.h \
-    $$PWD/Processing/Simulator/VoltageEstimator.h \
-    $$PWD/Windows/Simulator/SimulatorWindow.h \
-    $$PWD/Windows/Simulator/DockTitleBar.h \
-    $$PWD/Windows/Simulator/LogConsole.h \
-    $$PWD/Windows/Simulator/SimPlot.h
-
-# GUI-only: algorithm block on measured data (file or live device) and the menu
-SOURCES += \
-    $$PWD/Processing/Simulator/MeasurementFile.cpp \
-    $$PWD/Processing/Simulator/MeasuredAlgoRunner.cpp \
-    $$PWD/Windows/Simulator/MeasuredAlgoWnd.cpp \
-    $$PWD/Windows/Simulator/SimulatorSection.cpp
-
-HEADERS += \
-    $$PWD/Processing/Simulator/MeasurementFile.h \
-    $$PWD/Processing/Simulator/MeasuredAlgoRunner.h \
-    $$PWD/Windows/Simulator/MeasuredAlgoWnd.h \
-    $$PWD/Windows/Simulator/SimulatorSection.h
+    $$SIM/Processing/Simulator/Algo.h \
+    $$SIM/Processing/Simulator/AlgoRegistry.h \
+    $$SIM/Processing/Simulator/UserAlgos/user_algos.h \
+    $$SIM/Processing/Simulator/BatteryCurrentGenerator.h \
+    $$SIM/Processing/Simulator/BatteryModel.h \
+    $$SIM/Processing/Simulator/NoiseGenerator.h \
+    $$SIM/Processing/Simulator/PlatformCurrent.h \
+    $$SIM/Processing/Simulator/SimulatorContainer.h \
+    $$SIM/Processing/Simulator/SimulatorInputProcessing.h \
+    $$SIM/Processing/Simulator/SimulatorTypes.h \
+    $$SIM/Processing/Simulator/SocReference.h \
+    $$SIM/Processing/Simulator/TimeTable.h \
+    $$SIM/Processing/Simulator/VoltageEstimator.h \
+    $$SIM/Processing/Simulator/MeasurementFile.h \
+    $$SIM/Processing/Simulator/MeasuredAlgoRunner.h \
+    $$SIM/Windows/Simulator/SimulatorWindow.h \
+    $$SIM/Windows/Simulator/DockTitleBar.h \
+    $$SIM/Windows/Simulator/LogConsole.h \
+    $$SIM/Windows/Simulator/SimPlot.h \
+    $$PWD/Windows/SimulatorSection/SimulatorSection.h
 
 RESOURCES += $$PWD/simulator.qrc

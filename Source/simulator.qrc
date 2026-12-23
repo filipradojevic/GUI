@@ -1,7 +1,8 @@
 <RCC>
+    <!-- Simulator icons from the BSS submodule, at the paths the simulator uses -->
     <qresource prefix="/">
-        <file>images/Simulator/configure.svg</file>
-        <file>images/Simulator/display_settings.svg</file>
-        <file>images/Simulator/log.svg</file>
+        <file alias="images/Simulator/configure.svg">Simulator/Source/images/Simulator/configure.svg</file>
+        <file alias="images/Simulator/display_settings.svg">Simulator/Source/images/Simulator/display_settings.svg</file>
+        <file alias="images/Simulator/log.svg">Simulator/Source/images/Simulator/log.svg</file>
     </qresource>
 </RCC>

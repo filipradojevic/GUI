@@ -14,7 +14,7 @@
 #include "Windows/ApplicationConf/applicationconfwnd.h"
 #include "Processing/Parameters/applicationparameters.h"
 #ifdef OPENEPT_SIMULATOR
-#include "Windows/Simulator/SimulatorSection.h"
+#include "Windows/SimulatorSection/SimulatorSection.h"
 #endif
 
 QT_BEGIN_NAMESPACE
@@ -68,7 +68,7 @@ private:
     DataAnalyzer                *dataAnalyzerWnd;
 
 #ifdef OPENEPT_SIMULATOR
-    /* Simulator section: "Simulator" menu (BSS, algorithms on measured data) */
+    /* Simulator section: "Simulator" menu (BSS submodule, Source/Simulator) */
     SimulatorSection            *simulatorSection;
 #endif
 

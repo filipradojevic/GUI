@@ -1,32 +1,36 @@
 # Simulator section
 
-The Battery Software Simulator ([OpenEPT/BSS](https://github.com/OpenEPT/BSS)) is built into the GUI as its own section: a **Simulator** menu in the main window, next to About. It does not touch the device workflow.
+The Battery Software Simulator is its own repository, [OpenEPT/BSS](https://github.com/OpenEPT/BSS), included in the GUI as the git submodule `Source/Simulator`. In the GUI it opens from the **Simulator** menu of the main window (Simulator → Battery simulator...). It does not touch the device workflow.
 
-| Menu entry | What it does |
-|---|---|
-| Battery simulator... | The BSS simulator window as in the BSS repo: simulated current, battery model, platform, SoC algorithms |
-| Algorithms on measured data... | The same algorithm block (`openept_algo.h`) on **measured** voltage and current, from a file or live from a connected device |
+```bash
+git clone --recurse-submodules <GUI repo>
+# or, in an existing clone
+git submodule update --init Source/Simulator
+```
 
-## Algorithms on measured data
+## Data sources
 
-Two sources, one input. Both end in `MeasuredAlgoRunner::onVoltageCurrentSamples(voltage, current, voltageKeys, currentKeys)`, which has the same signature and units as `Device::sigVoltageCurrentSamplesReceived` (V, mA, ms):
+In the simulator's Config dialog, **Data source**:
 
-- **File**: an OpenEPT recording (`Voltage,VolTime,Current,CurTime`, as written by the device window) or a BSS-DataStorage dataset (`time_s,i_meas_A,v_meas_V[,soc_true]`). With `soc_true` the window plots the reference and shows RMSE and max error per algorithm.
-- **Device (live)**: pick a connected device and press Start, then start the acquisition in the device window. The window connects to that device's `sigVoltageCurrentSamplesReceived`, the same signal the device window plots.
+| Source | Current | Voltage | Runs |
+|---|---|---|---|
+| Simulated | current profile file + platform current | battery model + noise | online or offline |
+| Measured file | from the file | from the file | offline |
+| Device (live) | streamed by a connected device | streamed | live |
 
-Processing: samples are averaged into 10 ms bins (the simulator's sample period), and every algorithm runs every N bins (default from the BSS-DataStorage flags: Adaptive 3, K0 100, K2 10000, CC 1). Each run gets the last bin's current and voltage, the mean current since the previous run, and dt. Battery parameters come from `BSS-DataStorage/inputs/battery` (`parameters.csv`, `ocv_poly_10.csv`), found through `BSS_DATA_STORAGE` or `~/BSS-DataStorage`. Results can be saved to CSV.
+The measured sources feed the same algorithm block with the same input, the signature and units of `Device::sigVoltageCurrentSamplesReceived` (V, mA, ms), so replaying a recording offline gives the same result as the live run. Only battery voltage, battery current and SoC are plotted. See the BSS README, section "Data Source".
 
-The algorithms expect current > 0 for discharge; there is a checkbox to invert the sign.
+The live source exists only inside the GUI: `SimulatorSection` (`Source/Windows/SimulatorSection`) gives the simulator the list of connected devices with `SimulatorWnd::setLiveSourceProvider()`.
 
 ## Build
 
-Everything is in `Source/Simulator.pri`, included at the end of `OpenEPT.pro`. `qmake CONFIG+=no_simulator` builds the GUI without it. The Algo library is prebuilt (`libs/linux/libalgo.a`, `libs/win/libalgo.a`, header `libs/include/algo/openept_algo.h`, see `libs/README_algo.md`).
+`Source/Simulator.pri`, included at the end of `OpenEPT.pro`, builds the simulator part of the submodule (`Processing/Simulator`, `Windows/Simulator`, the prebuilt Algo library in `libs/`) into the GUI. `qmake CONFIG+=no_simulator` builds the GUI without it, and without the submodule.
 
-## Keeping in sync with BSS
+## Updating the simulator
 
-`Source/Processing/Simulator` and `Source/Windows/Simulator` are copied from BSS unchanged, except:
+Develop in the BSS repository, then move the submodule:
 
-- `Windows/Simulator/SimPlot.*` is the BSS `Windows/Plot/plot.*` renamed to `SimPlot`, because the GUI's own `Plot` class has diverged. `SimulatorWindow.*` include it instead of `Windows/Plot/plot.h`.
-- GUI-only files: `MeasurementFile.*`, `MeasuredAlgoRunner.*`, `MeasuredAlgoWnd.*`, `SimulatorSection.*`.
-
-To update from BSS, copy those two folders over (keep the GUI-only files) and re-apply the `Plot` -> `SimPlot` rename in `SimulatorWindow.*`.
+```bash
+cd Source/Simulator && git fetch && git checkout <commit or branch> && cd ../..
+git add Source/Simulator && git commit -m "Simulator: update BSS"
+```

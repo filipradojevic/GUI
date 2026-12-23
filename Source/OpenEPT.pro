@@ -208,8 +208,8 @@ HEADERS += \
 FORMS += \
     Windows/CLP/clpwnd.ui
 
-# ---- Simulator section (BSS + SoC algorithms on measured data) ----
-# Self-contained, see Simulator.pri. Build without it: qmake CONFIG+=no_simulator
+# ---- Simulator section (BSS submodule in Source/Simulator) ----
+# See Simulator.pri. Build without it: qmake CONFIG+=no_simulator
 !no_simulator {
     include(Simulator.pri)
 }
