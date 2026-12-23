@@ -24,7 +24,7 @@ The live source exists only inside the GUI: `SimulatorSection` (`Source/Windows/
 
 ## Build
 
-`Source/Simulator.pri`, included at the end of `OpenEPT.pro`, builds the simulator part of the submodule (`Processing/Simulator`, `Windows/Simulator`, the prebuilt Algo library in `libs/`) into the GUI. `qmake CONFIG+=no_simulator` builds the GUI without it, and without the submodule.
+`OpenEPT.pro` includes `Simulator/simulator.pri` from the submodule: BSS keeps the list of its own files, so a new simulator file needs no change in the GUI. The GUI adds only `Windows/SimulatorSection`. The simulator uses the GUI's `Chart/qcustomplot`. `qmake CONFIG+=no_simulator` builds the GUI without it, and without the submodule.
 
 ## Updating the simulator
 
