@@ -55,6 +55,20 @@ OpenEPT::OpenEPT(QString aWorkspacePath, QWidget *parent)
     connect(ui->actionApplicationSettings, &QAction::triggered, this,  &OpenEPT::onActionAppSettings);
     connect(ui->actionAbout, &QAction::triggered, this,  &OpenEPT::onActionAbout);
 
+#ifdef OPENEPT_SIMULATOR
+    /* Simulator section: gets the connected devices as (name, Device*) for live input */
+    simulatorSection = new SimulatorSection(this, [this]() {
+        MeasuredAlgoWnd::deviceList_t devices;
+        for (DeviceContainer *container : deviceList)
+        {
+            QString name;
+            container->getDeviceName(&name);
+            devices.append({name, container->getDevice()});
+        }
+        return devices;
+    });
+#endif
+
     workspacePath = aWorkspacePath;
 
     applicationConfigDirPath = createApplicationConfigDir();

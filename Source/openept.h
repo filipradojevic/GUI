@@ -13,6 +13,9 @@
 #include "Windows/Device/energycontrolwnd.h"
 #include "Windows/ApplicationConf/applicationconfwnd.h"
 #include "Processing/Parameters/applicationparameters.h"
+#ifdef OPENEPT_SIMULATOR
+#include "Windows/Simulator/SimulatorSection.h"
+#endif
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class OpenEPT; }
@@ -63,6 +66,11 @@ private:
 
     /**/
     DataAnalyzer                *dataAnalyzerWnd;
+
+#ifdef OPENEPT_SIMULATOR
+    /* Simulator section: "Simulator" menu (BSS, algorithms on measured data) */
+    SimulatorSection            *simulatorSection;
+#endif
 
     /* */
     QMessageBox                 msgBox;
